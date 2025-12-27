@@ -1,0 +1,67 @@
+import { useEffect, useRef, MutableRefObject } from 'react';
+import type { MousePosition, CellData, GridConfig } from '../types/grid.types';
+import { calculateDistance, calculateTransform } from '../utils/gridCalculations';
+
+/**
+ * Custom hook for animating grid cells using direct CSS transforms
+ * More performant than GSAP quickTo and avoids warnings
+ */
+export function useGridAnimation(
+  cellRefs: MutableRefObject<(HTMLDivElement | null)[]>,
+  mousePosition: MousePosition,
+  cells: CellData[],
+  config: GridConfig
+): void {
+  const animationFrameId = useRef<number | null>(null);
+  const lastMousePosition = useRef<MousePosition>(mousePosition);
+
+  useEffect(() => {
+    if (cells.length === 0 || cellRefs.current.length === 0) return;
+
+    // Update animations when mouse moves
+    const updateAnimations = () => {
+      cells.forEach((cell, index) => {
+        const ref = cellRefs.current[index];
+        if (!ref) return;
+
+        // Calculate distance from cursor to cell center
+        const distance = calculateDistance(mousePosition, cell.center);
+
+        // Calculate transform values
+        const transform = calculateTransform(
+          distance,
+          mousePosition,
+          cell.center,
+          config
+        );
+
+        // Apply transforms directly via CSS for better performance
+        ref.style.transform = `translate3d(0, 0, ${transform.z}px) scale(${transform.scale}) rotateX(${transform.rotateX}deg) rotateY(${transform.rotateY}deg)`;
+        ref.style.opacity = transform.opacity.toString();
+      });
+
+      lastMousePosition.current = mousePosition;
+    };
+
+    // Only update if mouse position changed
+    if (
+      mousePosition.x !== lastMousePosition.current.x ||
+      mousePosition.y !== lastMousePosition.current.y
+    ) {
+      // Cancel previous frame if exists
+      if (animationFrameId.current) {
+        cancelAnimationFrame(animationFrameId.current);
+      }
+
+      // Schedule update
+      animationFrameId.current = requestAnimationFrame(updateAnimations);
+    }
+
+    return () => {
+      if (animationFrameId.current) {
+        cancelAnimationFrame(animationFrameId.current);
+        animationFrameId.current = null;
+      }
+    };
+  }, [mousePosition, cells, config]);
+}
