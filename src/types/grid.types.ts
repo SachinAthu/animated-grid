@@ -1,44 +1,41 @@
 export interface MousePosition {
-  x: number;
-  y: number;
+  x: number
+  y: number
 }
 
 export interface CellPosition {
-  x: number;
-  y: number;
+  x: number
+  y: number
 }
 
 export interface CellData {
-  id: string;
-  row: number;
-  column: number;
-  center: CellPosition;
+  id: string
+  row: number
+  column: number
+  center: CellPosition
 }
 
 export interface GridConfig {
-  cellSize: number;
-  gap: number;
-  backgroundColor: string;
-  cellColor: string;
-  maxInfluenceRadius: number;
-  maxScale: number;
-  maxZTranslation: number;
-  maxRotation: number;
-  minOpacity: number;
-  animationDuration: number;
-  animationEase: string;
+  cellSize: number
+  gap: number
+  backgroundColor: string
+  cellColor: string
+  maxInfluenceRadius: number
+  maxScale: number
+  maxRotation: number
+  minOpacity: number
+  animationDuration: number
 }
 
 export interface TransformResult {
-  scale: number;
-  opacity: number;
-  z: number;
-  rotateX: number;
-  rotateY: number;
+  scale: number
+  opacity: number
+  rotateX: number
+  rotateY: number
 }
 
 export interface GridDimensions {
-  rows: number;
-  columns: number;
-  cells: CellData[];
+  rows: number
+  columns: number
+  cells: CellData[]
 }

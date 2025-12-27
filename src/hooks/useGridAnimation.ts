@@ -1,6 +1,9 @@
-import { useEffect, useRef, MutableRefObject } from 'react';
-import type { MousePosition, CellData, GridConfig } from '../types/grid.types';
-import { calculateDistance, calculateTransform } from '../utils/gridCalculations';
+import { useEffect, useRef, MutableRefObject } from "react"
+import type { MousePosition, CellData, GridConfig } from "../types/grid.types"
+import {
+  calculateDistance,
+  calculateTransform,
+} from "../utils/gridCalculations"
 
 /**
  * Custom hook for animating grid cells using direct CSS transforms
@@ -12,20 +15,27 @@ export function useGridAnimation(
   cells: CellData[],
   config: GridConfig
 ): void {
-  const animationFrameId = useRef<number | null>(null);
-  const lastMousePosition = useRef<MousePosition>(mousePosition);
+  const animationFrameId = useRef<number | null>(null)
+  const lastMousePosition = useRef<MousePosition>(mousePosition)
 
   useEffect(() => {
-    if (cells.length === 0 || cellRefs.current.length === 0) return;
+    if (cells.length === 0 || cellRefs.current.length === 0) return
+
+    // Ensure transform origin is set on all cells
+    cellRefs.current.forEach((ref) => {
+      if (ref) {
+        ref.style.transformOrigin = "center center"
+      }
+    })
 
     // Update animations when mouse moves
     const updateAnimations = () => {
       cells.forEach((cell, index) => {
-        const ref = cellRefs.current[index];
-        if (!ref) return;
+        const ref = cellRefs.current[index]
+        if (!ref) return
 
         // Calculate distance from cursor to cell center
-        const distance = calculateDistance(mousePosition, cell.center);
+        const distance = calculateDistance(mousePosition, cell.center)
 
         // Calculate transform values
         const transform = calculateTransform(
@@ -33,15 +43,16 @@ export function useGridAnimation(
           mousePosition,
           cell.center,
           config
-        );
+        )
 
         // Apply transforms directly via CSS for better performance
-        ref.style.transform = `translate3d(0, 0, ${transform.z}px) scale(${transform.scale}) rotateX(${transform.rotateX}deg) rotateY(${transform.rotateY}deg)`;
-        ref.style.opacity = transform.opacity.toString();
-      });
+        // Using scale and rotations only - simpler and no position shift
+        ref.style.transform = `scale(${transform.scale}) rotateX(${transform.rotateX}deg) rotateY(${transform.rotateY}deg)`
+        ref.style.opacity = transform.opacity.toString()
+      })
 
-      lastMousePosition.current = mousePosition;
-    };
+      lastMousePosition.current = mousePosition
+    }
 
     // Only update if mouse position changed
     if (
@@ -50,18 +61,18 @@ export function useGridAnimation(
     ) {
       // Cancel previous frame if exists
       if (animationFrameId.current) {
-        cancelAnimationFrame(animationFrameId.current);
+        cancelAnimationFrame(animationFrameId.current)
       }
 
       // Schedule update
-      animationFrameId.current = requestAnimationFrame(updateAnimations);
+      animationFrameId.current = requestAnimationFrame(updateAnimations)
     }
 
     return () => {
       if (animationFrameId.current) {
-        cancelAnimationFrame(animationFrameId.current);
-        animationFrameId.current = null;
+        cancelAnimationFrame(animationFrameId.current)
+        animationFrameId.current = null
       }
-    };
-  }, [mousePosition, cells, config]);
+    }
+  }, [mousePosition, cells, config])
 }

@@ -16,11 +16,9 @@ function getResponsiveConfig(width: number): GridConfig {
       cellColor: "#2d3748",
       maxInfluenceRadius: 200,
       maxScale: 1.4,
-      maxZTranslation: 80,
       maxRotation: 8,
       minOpacity: 0.3,
       animationDuration: 0.3,
-      animationEase: "power2.out",
     }
   }
 
@@ -33,27 +31,23 @@ function getResponsiveConfig(width: number): GridConfig {
       cellColor: "#2d3748",
       maxInfluenceRadius: 250,
       maxScale: 1.5,
-      maxZTranslation: 100,
       maxRotation: 10,
       minOpacity: 0.28,
       animationDuration: 0.3,
-      animationEase: "power2.out",
     }
   }
 
   // Desktop (default)
   return {
     cellSize: 60,
-    gap: 6,
+    gap: 8,
     backgroundColor: "#f8f9fa",
     cellColor: "#2d3748",
-    maxInfluenceRadius: 200,
-    maxScale: 1.1,
-    maxZTranslation: 60,
-    maxRotation: 4,
-    minOpacity: 0.2,
-    animationDuration: 0.2,
-    animationEase: "power2.out",
+    maxInfluenceRadius: 250,
+    maxScale: 1.3,
+    maxRotation: 20,
+    minOpacity: 0.28,
+    animationDuration: 0.3,
   }
 }
 
@@ -106,14 +100,7 @@ export function AnimatedGrid() {
       className="fixed inset-0 overflow-hidden"
       style={{ backgroundColor: config.backgroundColor }}
     >
-      <div
-        ref={containerRef}
-        className="w-full h-full relative"
-        style={{
-          perspective: "1000px",
-          transformStyle: "preserve-3d",
-        }}
-      >
+      <div ref={containerRef} className="w-full h-full relative">
         {gridData?.cells.map((cell, index) => (
           <GridCell
             key={cell.id}
