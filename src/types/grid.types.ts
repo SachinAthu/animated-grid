@@ -13,6 +13,9 @@ export interface CellData {
   row: number
   column: number
   center: CellPosition
+  randomRotationX?: number
+  randomRotationY?: number
+  randomScaleMultiplier?: number
 }
 
 export interface GridConfig {
@@ -39,3 +42,5 @@ export interface GridDimensions {
   columns: number
   cells: CellData[]
 }
+
+export type EffectMode = 'perspective' | 'glass-break'

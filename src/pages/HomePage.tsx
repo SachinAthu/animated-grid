@@ -13,6 +13,12 @@ const gridVariations: GridVariation[] = [
     description:
       "Interactive grid with 3D perspective tilt and scale effects. Tiles respond to mouse movement with rotation and opacity changes.",
   },
+  {
+    path: "/glass-break",
+    title: "Glass Break Grid",
+    description:
+      "Chaotic glass-breaking effect with random rotations per cell. Each tile tilts and distorts independently when near the cursor, creating a shattered glass appearance.",
+  },
   // Add more grid variations here as you create them
   // {
   //   path: "/wave-grid",

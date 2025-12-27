@@ -1,8 +1,14 @@
-import { useEffect, useRef, MutableRefObject } from "react"
-import type { MousePosition, CellData, GridConfig } from "../types/grid.types"
+import { useEffect, useRef, RefObject } from "react"
+import type {
+  MousePosition,
+  CellData,
+  GridConfig,
+  EffectMode,
+} from "../types/grid.types"
 import {
   calculateDistance,
   calculateTransform,
+  calculateGlassBreakTransform,
 } from "../utils/gridCalculations"
 
 /**
@@ -10,10 +16,11 @@ import {
  * More performant than GSAP quickTo and avoids warnings
  */
 export function useGridAnimation(
-  cellRefs: MutableRefObject<(HTMLDivElement | null)[]>,
+  cellRefs: RefObject<(HTMLDivElement | null)[]>,
   mousePosition: MousePosition,
   cells: CellData[],
-  config: GridConfig
+  config: GridConfig,
+  effectMode: EffectMode = "perspective"
 ): void {
   const animationFrameId = useRef<number | null>(null)
   const lastMousePosition = useRef<MousePosition>(mousePosition)
@@ -37,13 +44,11 @@ export function useGridAnimation(
         // Calculate distance from cursor to cell center
         const distance = calculateDistance(mousePosition, cell.center)
 
-        // Calculate transform values
-        const transform = calculateTransform(
-          distance,
-          mousePosition,
-          cell.center,
-          config
-        )
+        // Calculate transform values based on effect mode
+        const transform =
+          effectMode === "glass-break"
+            ? calculateGlassBreakTransform(distance, cell, config)
+            : calculateTransform(distance, mousePosition, cell.center, config)
 
         // Apply transforms directly via CSS for better performance
         // Using scale and rotations only - simpler and no position shift
@@ -74,5 +79,5 @@ export function useGridAnimation(
         animationFrameId.current = null
       }
     }
-  }, [mousePosition, cells, config])
+  }, [mousePosition, cells, config, effectMode])
 }

@@ -2,65 +2,27 @@ import { useRef, useState, useEffect } from "react"
 import { GridCell } from "./GridCell"
 import { useMousePosition } from "../hooks/useMousePosition"
 import { useGridAnimation } from "../hooks/useGridAnimation"
-import { calculateGridDimensions, debounce } from "../utils/gridCalculations"
-import type { GridDimensions, GridConfig } from "../types/grid.types"
+import { calculateGridDimensions } from "../utils/gridCalculations"
+import type { GridDimensions, EffectMode } from "../types/grid.types"
+import { getResponsiveConfig } from "../utils/getResponsiveConfig"
+import { debounce } from "../utils/common"
 
-// Get responsive configuration based on screen size
-function getResponsiveConfig(width: number): GridConfig {
-  // Mobile - larger cells, fewer total cells for performance
-  if (width < 768) {
-    return {
-      cellSize: 60,
-      gap: 8,
-      backgroundColor: "#f8f9fa",
-      cellColor: "#2d3748",
-      maxInfluenceRadius: 200,
-      maxScale: 1.3,
-      maxRotation: 8,
-      minOpacity: 0.3,
-      animationDuration: 0.3,
-    }
-  }
-
-  // Tablet - medium cells
-  if (width < 1024) {
-    return {
-      cellSize: 70,
-      gap: 8,
-      backgroundColor: "#f8f9fa",
-      cellColor: "#2d3748",
-      maxInfluenceRadius: 250,
-      maxScale: 1.4,
-      maxRotation: 10,
-      minOpacity: 0.28,
-      animationDuration: 0.3,
-    }
-  }
-
-  // Desktop - smaller cells, more coverage
-  return {
-    cellSize: 60,
-    gap: 8,
-    backgroundColor: "#f8f9fa",
-    cellColor: "#2d3748",
-    maxInfluenceRadius: 250,
-    maxScale: 1.3,
-    maxRotation: 20,
-    minOpacity: 0.28,
-    animationDuration: 0.3,
-  }
+interface AnimatedGridProps {
+  effectMode?: EffectMode
 }
 
 /**
  * Main animated grid component
  * Renders a full-screen grid with perspective distortion following mouse cursor
  */
-export function AnimatedGrid() {
+export function AnimatedGrid({
+  effectMode = "perspective",
+}: AnimatedGridProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const cellRefs = useRef<(HTMLDivElement | null)[]>([])
   const [gridData, setGridData] = useState<GridDimensions | null>(null)
   const [config, setConfig] = useState(() =>
-    getResponsiveConfig(window.innerWidth)
+    getResponsiveConfig(window.innerWidth, effectMode)
   )
   const mousePosition = useMousePosition()
 
@@ -68,13 +30,14 @@ export function AnimatedGrid() {
   useEffect(() => {
     const updateGrid = () => {
       // Update config based on new window size
-      const newConfig = getResponsiveConfig(window.innerWidth)
+      const newConfig = getResponsiveConfig(window.innerWidth, effectMode)
       setConfig(newConfig)
 
       const dimensions = calculateGridDimensions(
         window.innerWidth,
         window.innerHeight,
-        newConfig
+        newConfig,
+        effectMode
       )
       setGridData(dimensions)
       cellRefs.current = new Array(dimensions.cells.length).fill(null)
@@ -90,10 +53,16 @@ export function AnimatedGrid() {
     return () => {
       window.removeEventListener("resize", debouncedUpdate)
     }
-  }, [])
+  }, [effectMode])
 
   // Apply animations
-  useGridAnimation(cellRefs, mousePosition, gridData?.cells || [], config)
+  useGridAnimation(
+    cellRefs,
+    mousePosition,
+    gridData?.cells || [],
+    config,
+    effectMode
+  )
 
   return (
     <div
@@ -108,7 +77,9 @@ export function AnimatedGrid() {
         ref={containerRef}
         style={{
           display: "grid",
-          gridTemplateColumns: `repeat(${gridData?.columns || 0}, ${config.cellSize}px)`,
+          gridTemplateColumns: `repeat(${gridData?.columns || 0}, ${
+            config.cellSize
+          }px)`,
           gap: `${config.gap}px`,
           height: "100%",
         }}

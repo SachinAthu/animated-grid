@@ -12,7 +12,7 @@ interface GridCellProps {
  */
 export const GridCell = React.memo(
   React.forwardRef<HTMLDivElement, GridCellProps>(
-    ({ cellData, config }, ref) => {
+    ({ cellData: _cellData, config }, ref) => {
       const { cellSize, cellColor } = config
 
       return (

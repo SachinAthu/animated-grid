@@ -1,1 +1,0 @@
-I want to create a grid of animated that takes up the entire screen. It should be as a background animation for a website. It should zoom in following the mouse cursor. Create a react app using vite and typescript, tailwind for styling and gsap for animations. If you have any questions, please ask me.
