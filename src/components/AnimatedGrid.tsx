@@ -7,37 +7,37 @@ import type { GridDimensions, GridConfig } from "../types/grid.types"
 
 // Get responsive configuration based on screen size
 function getResponsiveConfig(width: number): GridConfig {
-  // Mobile
+  // Mobile - larger cells, fewer total cells for performance
   if (width < 768) {
     return {
-      cellSize: 40,
-      gap: 4,
+      cellSize: 60,
+      gap: 8,
       backgroundColor: "#f8f9fa",
       cellColor: "#2d3748",
       maxInfluenceRadius: 200,
-      maxScale: 1.4,
+      maxScale: 1.3,
       maxRotation: 8,
       minOpacity: 0.3,
       animationDuration: 0.3,
     }
   }
 
-  // Tablet
+  // Tablet - medium cells
   if (width < 1024) {
     return {
-      cellSize: 50,
-      gap: 5,
+      cellSize: 70,
+      gap: 8,
       backgroundColor: "#f8f9fa",
       cellColor: "#2d3748",
       maxInfluenceRadius: 250,
-      maxScale: 1.5,
+      maxScale: 1.4,
       maxRotation: 10,
       minOpacity: 0.28,
       animationDuration: 0.3,
     }
   }
 
-  // Desktop (default)
+  // Desktop - smaller cells, more coverage
   return {
     cellSize: 60,
     gap: 8,
@@ -98,9 +98,21 @@ export function AnimatedGrid() {
   return (
     <div
       className="fixed inset-0 overflow-hidden"
-      style={{ backgroundColor: config.backgroundColor }}
+      style={{
+        backgroundColor: config.backgroundColor,
+        display: "flex",
+        justifyContent: "center",
+      }}
     >
-      <div ref={containerRef} className="w-full h-full relative">
+      <div
+        ref={containerRef}
+        style={{
+          display: "grid",
+          gridTemplateColumns: `repeat(${gridData?.columns || 0}, ${config.cellSize}px)`,
+          gap: `${config.gap}px`,
+          height: "100%",
+        }}
+      >
         {gridData?.cells.map((cell, index) => (
           <GridCell
             key={cell.id}

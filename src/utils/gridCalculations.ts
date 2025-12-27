@@ -60,6 +60,7 @@ export function calculateTransform(
 
 /**
  * Calculate grid dimensions and generate cell data
+ * Uses CSS Grid approach - calculates exact columns that fit without cropping
  */
 export function calculateGridDimensions(
   viewportWidth: number,
@@ -67,25 +68,21 @@ export function calculateGridDimensions(
   config: GridConfig
 ): GridDimensions {
   const { cellSize, gap } = config
-  const cellWithGap = cellSize + gap
 
-  // Calculate how many cells fit
-  const columns = Math.ceil(viewportWidth / cellWithGap) + 1
-  const rows = Math.ceil(viewportHeight / cellWithGap) + 1
+  // Calculate how many COMPLETE cells fit in width (no cropping on right)
+  const columns = Math.floor((viewportWidth + gap) / (cellSize + gap))
 
-  // Calculate grid offset to center it
-  const gridWidth = columns * cellWithGap - gap
-  const gridHeight = rows * cellWithGap - gap
-  const offsetX = Math.max(0, (viewportWidth - gridWidth) / 2)
-  const offsetY = Math.max(0, (viewportHeight - gridHeight) / 2)
+  // Calculate how many rows needed to fill height (bottom can be cropped)
+  const rows = Math.ceil((viewportHeight + gap) / (cellSize + gap)) + 1
 
-  // Generate cell data with center coordinates (absolute positions)
+  // Generate cell data with center coordinates for animation calculations
   const cells: CellData[] = []
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < columns; col++) {
-      // Absolute position in pixels
-      const x = offsetX + col * cellWithGap + cellSize / 2
-      const y = offsetY + row * cellWithGap + cellSize / 2
+      // Calculate center position based on CSS Grid layout
+      // Each cell is at: col * (cellSize + gap) and row * (cellSize + gap)
+      const x = col * (cellSize + gap) + cellSize / 2
+      const y = row * (cellSize + gap) + cellSize / 2
 
       cells.push({
         id: `cell-${row}-${col}`,
